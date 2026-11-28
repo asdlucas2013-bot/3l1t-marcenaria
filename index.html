@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101b2d">
+<meta name="description" content="3L&1T Marcenaria — otimização de cortes, materiais, etiquetas e resumo financeiro.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<title>3L&1T Marcenaria</title>
+<style>
+:root{--bg:#f3f6fb;--panel:#fff;--ink:#172235;--muted:#65748b;--line:#dce3ed;--blue:#1769aa;--blue2:#e8f3fc;--green:#16a085;--orange:#f0a34a;--red:#d94b4b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 "Segoe UI",Arial,sans-serif}
+header{background:#101b2d;color:white;padding:18px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+header h1{font-size:20px;margin:0}header p{margin:3px 0 0;color:#b8c5d8;font-size:12px}
+main{max-width:1400px;margin:22px auto;padding:0 18px;display:grid;grid-template-columns:360px 1fr;gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:0 3px 14px #1b36500a}
+h2{font-size:16px;margin:0 0 14px}h3{font-size:14px;margin:0 0 10px}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px}
+input{width:100%;border:1px solid #cbd5e1;border-radius:7px;padding:9px 10px;font:inherit;color:var(--ink);background:#fff}
+input:focus{outline:2px solid #b8dcf7;border-color:var(--blue)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field{margin-bottom:12px}
+button{border:0;border-radius:8px;padding:10px 13px;font:600 13px inherit;cursor:pointer}
+.primary{background:var(--blue);color:#fff}.secondary{background:#eaf0f6;color:#24344b}.success{background:#e5f6f1;color:#08785f}.danger{background:#fff0f0;color:#bd3333}
+button:hover{filter:brightness(.97)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;color:var(--muted);font-weight:600;border-bottom:1px solid var(--line);padding:8px 5px}td{padding:7px 5px;border-bottom:1px solid #edf1f5}td input{padding:7px 8px;min-width:0}.pieces-table th:nth-child(1){width:30%}.pieces-table th:nth-child(2){width:18%}.pieces-table th:nth-child(3){width:18%}.pieces-table th:nth-child(4){width:12%}.pieces-table th:nth-child(5){width:22%}.pieces-table td:nth-child(4) input{width:100%;min-width:48px;text-align:center}.tape-under{margin-top:7px;padding:7px;background:#f7f9fc;border:1px solid var(--line);border-radius:7px}.tape-under>span{display:block;font-size:11px;color:var(--muted);margin-bottom:5px}.tape-options{display:grid;grid-template-columns:1fr 1fr;gap:4px 7px;font-size:11px;color:var(--ink)}.tape-options label{display:flex;align-items:center;gap:4px;margin:0;white-space:nowrap}.tape-options input{width:auto!important;min-width:0!important;padding:0!important}
+.remove{padding:6px 8px}.hint{font-size:12px;color:var(--muted);margin:9px 0 0}
+.right{display:flex;flex-direction:column;gap:16px}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.stat{background:#f7f9fc;border:1px solid var(--line);border-radius:9px;padding:12px}.stat small{display:block;color:var(--muted);font-size:11px}.stat strong{display:block;font-size:22px;margin-top:3px}
+.panel-result{border:1px solid var(--line);border-radius:10px;padding:14px;margin-top:12px;break-inside:avoid}.panel-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}.panel-head strong{font-size:14px}.waste{color:#9a5a10;font-size:12px}
+.sheet{width:100%;background:#e9eff5;border:1px solid #9eacbb;position:relative;overflow:hidden}.piece{position:absolute;border:1px solid #28617d;background:#8ed1f2;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;padding:2px;color:#102a3a;font-size:11px;line-height:1.2}.piece:nth-child(3n){background:#83dfc1;border-color:#318c72}.piece:nth-child(3n+1){background:#f5c58e;border-color:#b47a39}.piece .dims{font-weight:700}.piece .name{font-size:10px}
+.legend{font-size:12px;color:var(--muted);margin-top:8px}
+.empty{padding:35px 15px;text-align:center;color:var(--muted);border:1px dashed #cbd5e1;border-radius:10px}
+footer{max-width:1400px;margin:0 auto;padding:0 18px 22px;color:var(--muted);font-size:11px}
+@media(max-width:900px){main{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+
+
+/* Lista de peças: campos em uma linha e fitagem em uma faixa abaixo */
+.pieces-table{table-layout:fixed;border-collapse:separate;border-spacing:0 7px;width:100%;max-width:100%}
+.pieces-table thead th{padding:4px 7px 7px;font-size:11px;text-transform:uppercase;letter-spacing:.03em}
+.pieces-table,.pieces-table *{box-sizing:border-box}.pieces-table tbody tr{
+ display:grid;
+ grid-template-columns:minmax(130px,1.35fr) minmax(76px,.8fr) minmax(76px,.8fr) minmax(58px,.55fr) minmax(0,1.2fr) 34px;
+ grid-template-rows:auto auto;
+ gap:6px 8px;
+ align-items:center;
+ padding:9px;
+ margin-bottom:8px;
+ background:#fff;
+ border:1px solid var(--line);
+ border-radius:10px;
+ box-shadow:0 1px 3px #1b365008
+}
+.pieces-table tbody td{display:block;min-width:0;width:100%;border:0;padding:0}
+.pieces-table tbody td:nth-child(1){grid-column:1;grid-row:1}
+.pieces-table tbody td:nth-child(2){grid-column:2;grid-row:1}
+.pieces-table tbody td:nth-child(3){grid-column:3;grid-row:1}
+.pieces-table tbody td:nth-child(4){grid-column:4;grid-row:1}
+.pieces-table tbody td.tape-cell{grid-column:1/6;grid-row:2}
+.pieces-table tbody td:last-child{grid-column:6;grid-row:1}
+.pieces-table td input:not([type=checkbox]){
+ width:100%;min-width:0;height:39px;padding:8px 9px;border-color:#d5deea;border-radius:7px
+}
+.pieces-table .pname{font-weight:600}
+.tape-under{
+ display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+ padding:7px 10px;background:#f7f9fc;border:1px solid #e6ebf2;border-radius:7px
+}
+.tape-under>span{font-size:11px;font-weight:600;color:#64748b;margin:0;white-space:nowrap}
+.tape-options{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.tape-options label{
+ display:inline-flex;align-items:center;gap:5px;margin:0;padding:4px 8px;
+ border:1px solid #dce4ee;border-radius:6px;background:#fff;color:#334155;
+ font-size:11px;white-space:nowrap
+}
+.tape-options input{width:14px!important;height:14px!important;margin:0;accent-color:var(--blue)}
+.pieces-table .remove{width:30px;height:34px;padding:3px 7px;position:relative;z-index:20;pointer-events:auto;cursor:pointer}
+@media(max-width:900px){
+ .pieces-table tbody tr{grid-template-columns:minmax(95px,1.2fr) minmax(60px,.75fr) minmax(60px,.75fr) minmax(48px,.5fr) minmax(0,1fr) 30px;gap:6px}
+ .tape-under{gap:8px;padding:7px}
+ .tape-options{gap:5px}
+ .tape-options label{padding:4px 6px}
+}
+@media(max-width:600px){
+ .left{min-width:0!important;overflow:hidden!important}
+ .pieces-table{display:block!important;width:100%!important;max-width:100%!important;table-layout:fixed!important;overflow:hidden!important}
+ .pieces-table thead{display:none!important}
+ .pieces-table tbody{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important}
+ .pieces-table tbody tr{
+  display:grid!important;
+  width:100%!important;max-width:100%!important;min-width:0!important;
+  box-sizing:border-box!important;
+  grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,.55fr) 30px!important;
+  grid-template-rows:auto auto!important;
+  gap:6px 4px!important;
+  padding:8px!important;margin:0 0 8px!important;
+  border:1px solid var(--line)!important;border-radius:9px!important;background:#fff!important;
+  overflow:hidden!important
+ }
+ .pieces-table td{display:block!important;min-width:0!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;border:0!important;padding:0!important}
+ .pieces-table td:nth-child(1){grid-column:1;grid-row:1}
+ .pieces-table td:nth-child(2){grid-column:2;grid-row:1}
+ .pieces-table td:nth-child(3){grid-column:3;grid-row:1}
+ .pieces-table td:nth-child(4){grid-column:4;grid-row:1}
+ .pieces-table td.tape-cell{grid-column:1/5;grid-row:2}
+ .pieces-table td:last-child{grid-column:5;grid-row:1;display:flex!important;align-items:center!important;justify-content:center!important;position:static!important;visibility:visible!important;opacity:1!important}
+ .pieces-table td input:not([type=checkbox]){
+  display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;
+  height:37px!important;box-sizing:border-box!important;padding:6px 5px!important;font-size:12px!important
+ }
+ .tape-under{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;padding:7px!important;overflow:hidden!important}
+ .tape-under>span{display:block!important;margin:0 0 6px!important;font-size:11px!important}
+ .tape-options{display:flex!important;flex-wrap:wrap!important;gap:5px!important;min-width:0!important}
+ .tape-options label{font-size:10px!important;padding:4px 6px!important;max-width:100%!important}
+ .pieces-table .remove{display:inline-flex!important;align-items:center!important;justify-content:center!important;width:27px!important;height:32px!important;padding:2px!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:20!important;pointer-events:auto!important;cursor:pointer!important}
+}
+
+@media(max-width:420px){
+ body{overflow-x:hidden!important}
+ main{width:100%!important;max-width:100%!important;padding:0 10px!important;margin:12px auto!important}
+ .left{width:100%!important;min-width:0!important;padding:12px!important;overflow:hidden!important}
+ .pieces-table,.pieces-table tbody{width:100%!important;max-width:100%!important}
+ .pieces-table tbody tr{
+  position:relative!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,.72fr) minmax(0,.62fr) 30px!important;
+  grid-template-rows:auto auto auto!important;
+  gap:7px!important;padding:9px!important;
+  overflow:hidden!important
+ }
+ .pieces-table td:nth-child(1){grid-column:1!important;grid-row:1!important}
+ .pieces-table td:nth-child(2){grid-column:2!important;grid-row:1!important}
+ .pieces-table td:nth-child(3){grid-column:3!important;grid-row:1!important}
+ .pieces-table td:nth-child(4){grid-column:4!important;grid-row:1!important}
+ .pieces-table td.tape-cell{grid-column:1/4!important;grid-row:2!important}
+ .pieces-table td:last-child{position:static!important;grid-column:5!important;grid-row:1!important;width:27px!important;display:flex!important;align-items:center!important;justify-content:center!important;visibility:visible!important;opacity:1!important}
+ .pieces-table td input:not([type=checkbox]){height:37px!important;font-size:13px!important;padding:6px!important}
+ .tape-under{width:100%!important;max-width:100%!important;padding:7px!important}
+ .tape-options{gap:5px!important}
+ .tape-options label{font-size:10px!important;padding:4px 5px!important}
+}
+
+@media print{
+ body{background:white;font-size:11px}header{background:white;color:#111;padding:0 0 12px;border-bottom:2px solid #333}header p{color:#555}
+ main{display:block;max-width:none;margin:12px 0;padding:0}.left,.toolbar,.no-print,footer{display:none!important}.right{display:block}.card{box-shadow:none;border:0;padding:0;margin-bottom:12px}.stats{grid-template-columns:repeat(5,1fr)}.stat{padding:7px}.stat strong{font-size:16px}.panel-result{page-break-inside:avoid;margin:12px 0;padding:10px}.sheet{max-width:850px}.piece{font-size:9px}.print-title{display:block!important}
+}
+.print-title{display:none}
+
+.material-under{display:flex;align-items:center;gap:8px;margin-bottom:7px;padding:6px 9px;background:#f7f9fc;border:1px solid #e6ebf2;border-radius:7px}
+.material-under label{margin:0;font-size:11px;font-weight:600;white-space:nowrap}
+.material-under select{max-width:260px;min-width:0;padding:6px 8px;border:1px solid #d5deea;border-radius:6px;background:#fff}
+.materials-list{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 14px}
+.material-tag{display:inline-flex;align-items:center;gap:8px;font-size:11px;padding:5px 7px 5px 9px;background:#eef4fa;border:1px solid #dce3ed;border-radius:7px}
+.material-tag button{border:0;background:#fff;color:#b42318;border-radius:5px;width:20px;height:20px;line-height:18px;padding:0;font-weight:700;cursor:pointer}
+.material-tag button:hover{background:#fee4e2}
+.leftover-area{position:absolute;box-sizing:border-box;border:1.5px dashed #b45309;background:rgba(255,247,237,.88);color:#7c2d12;display:flex;align-items:center;justify-content:center;text-align:center;padding:2px;font-size:clamp(8px,.9vw,12px);font-weight:800;line-height:1.1;z-index:5;pointer-events:none;overflow:hidden}
+.leftover-area small{display:block;font-size:.78em;font-weight:600}
+
+.job-print{display:flex;flex-wrap:wrap;gap:8px 24px;margin:5px 0;font-size:11px}
+.print-pieces{width:100%;border-collapse:collapse;font-size:9px;margin-top:6px}
+.print-pieces th,.print-pieces td{border:1px solid #cbd5e1;padding:4px 5px;text-align:left}
+.print-pieces th{background:#eef2f6;font-weight:700}
+@media print{.job-print{display:flex!important}.piece-summary{page-break-inside:avoid}.print-pieces{font-size:8px}.print-pieces th,.print-pieces td{padding:3px}}
+
+.material-price{display:inline-flex;align-items:center;gap:4px;margin-left:6px;font-size:10px}
+.material-price input{width:76px;padding:4px;font-size:11px}
+.project-tools{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.project-tools select{max-width:190px;padding:8px;border:1px solid #cbd5e1;border-radius:7px}
+.summary-table{width:100%;border-collapse:collapse;margin-top:8px}
+.summary-table th,.summary-table td{padding:7px;border-bottom:1px solid var(--line);text-align:left}
+</style>
+</head>
+<body>
+<header>
+ <div style="display:flex;align-items:center;gap:14px;min-width:0">
+  <img src="./images/logo-3l1t.jpg" alt="Logo 3L&1T Marcenaria" style="width:76px;height:76px;object-fit:contain;background:#fff;border-radius:8px;padding:3px;flex:none">
+  <div><h1>3L&amp;1T Marcenaria</h1><p>Plano de corte de chapas • Funciona offline</p></div>
+ </div>
+ <div class="no-print" style="font-size:12px;color:#c5d3e5">Seus dados ficam salvos neste navegador</div>
+</header>
+<main>
+<section class="card left">
+<h2>1. Medidas da chapa</h2>
+<div class="field"><label>Unidade de medida</label><select id="unit"><option value="mm">Milímetros (mm)</option><option value="cm">Centímetros (cm)</option></select></div>
+<div class="grid2">
+ <div class="field"><label>Comprimento (<span class="unit-label">mm</span>)</label><input id="sheetW" type="number" min="1" value="2750"></div>
+ <div class="field"><label>Largura (<span class="unit-label">mm</span>)</label><input id="sheetH" type="number" min="1" value="1850"></div>
+</div>
+<h3 style="margin:4px 0 8px">Materiais do projeto</h3>
+<div class="field"><label>Custo da fita de borda (R$ por metro linear)</label><input id="tapePrice" type="number" min="0" step="0.01" value="0"></div>
+<div class="field"><label>Preço por corte (R$)</label><input id="cutPrice" type="number" min="0" step="0.01" value="0" placeholder="Ex.: 1,50"></div>
+<div class="grid2">
+ <div class="field"><label>Cor / padrão</label><input id="newColor" placeholder="Ex.: Branco TX"></div>
+ <div class="field"><label>Espessura</label><select id="newThickness"><option value="6">6 mm</option><option value="15" selected>15 mm</option><option value="18">18 mm</option><option value="25">25 mm</option></select></div>
+</div>
+<div class="actions" style="margin-top:0"><button class="secondary" id="addMaterial" type="button">+ Adicionar material</button></div>
+<div id="materialTags" class="materials-list"></div>
+<div class="grid2">
+ <div class="field"><label>Espessura do corte / serra (<span class="unit-label">mm</span>)</label><input id="kerf" type="number" min="0" step="0.5" value="3"></div>
+ <div class="field"><label>Margem da chapa (<span class="unit-label">mm</span>)</label><input id="margin" type="number" min="0" step="1" value="0"></div>
+</div>
+<div class="field"><label><input id="rotate" type="checkbox" checked style="width:auto;vertical-align:middle"> Permitir girar as peças (90°)</label></div>
+<hr style="border:0;border-top:1px solid var(--line);margin:17px 0">
+<h2>2. Peças para cortar</h2>
+<div class="grid2 no-print" style="margin-bottom:12px">
+ <div class="field"><label>Pedido</label><input id="jobOrder" placeholder="Número do pedido"></div>
+ <div class="field"><label>Serviço</label><input id="jobService" placeholder="Ex.: 2446663 - LUCAS"></div>
+ <div class="field"><label>Cliente</label><input id="jobClient" placeholder="Nome do cliente"></div>
+</div>
+<table class="pieces-table"><thead><tr><th>Peça / Código</th><th>Comp. <span class="unit-label">mm</span></th><th>Larg. <span class="unit-label">mm</span></th><th>Qtd.</th><th>Fitagem</th><th></th></tr></thead><tbody id="pieceRows"></tbody></table>
+<div class="actions"><button class="secondary" id="addPiece">+ Adicionar peça</button><button class="secondary" id="clearPieces">Limpar lista</button></div>
+<div class="project-tools no-print">
+ <button class="success" id="saveProject">Salvar projeto</button>
+ <select id="savedProjects"><option value="">Projetos salvos...</option></select>
+ <button class="secondary" id="openProject">Abrir</button>
+ <button class="danger" id="deleteProject">Excluir salvo</button>
+</div>
+<p class="hint">Informe as medidas em milímetros e marque cada lado que receberá fita. Cada marcação considera uma borda inteira por peça; o total é multiplicado pela quantidade.</p>
+<div class="actions" style="margin-top:22px"><button class="primary" id="optimize" style="width:100%;padding:13px">Otimizar cortes</button></div>
+<p class="hint">O cálculo considera a espessura da serra e procura distribuir as peças no menor número possível de chapas. Confira o plano antes de cortar.</p>
+</section>
+<section class="right">
+<div class="card">
+<div class="toolbar"><div><h2 style="margin:0">Resultado da otimização</h2><div class="hint" id="status">Adicione as peças e clique em “Otimizar cortes”.</div></div>
+<div class="actions no-print" style="margin:0"><button class="success" id="pdf">Imprimir / Salvar PDF</button><button class="secondary" id="labels">Imprimir etiquetas</button><button class="secondary" id="csv">Exportar CSV</button></div></div>
+<div class="stats" style="margin-top:16px">
+ <div class="stat"><small>Chapas necessárias</small><strong id="sheetsCount">—</strong></div>
+ <div class="stat"><small>Peças alocadas</small><strong id="piecesCount">—</strong></div>
+ <div class="stat"><small>Área aproveitada</small><strong id="usedPct">—</strong></div>
+ <div class="stat"><small>Total de cortes</small><strong id="cutsCount">—</strong></div>
+ <div class="stat"><small>Desperdício estimado</small><strong id="wastePct">—</strong></div>
+</div>
+</div>
+<div class="card" id="results"><div class="empty">O desenho das chapas aparecerá aqui depois da otimização.</div></div>
+
+</section>
+</main>
+<footer>Ferramenta local de apoio. O resultado é uma sugestão de aproveitamento retangular; considere veio, acabamento, esquadro e sequência real de corte antes da execução.</footer>
+<script>
+const $=id=>document.getElementById(id);
+let result=null;
+const colors=['#8ed1f2','#83dfc1','#f5c58e','#c5b8f5','#f3a9b4','#b9c8ee'];
+let materials=[{id:'mat1',color:'Branco TX',thickness:'15',boardPrice:0}];
+function drawMaterials(){
+ $('materialTags').innerHTML=materials.map(m=>`<span class="material-tag">${esc(m.color)} • ${m.thickness} mm <span class="material-price">Chapa R$ <input type="number" min="0" step="0.01" class="mat-price" data-id="${esc(m.id)}" value="${Number(m.boardPrice||0)}"></span> <button type="button" class="delete-material" data-id="${esc(m.id)}" title="Excluir material" aria-label="Excluir ${esc(m.color)}">×</button></span>`).join('');
+ $('materialTags').querySelectorAll('.delete-material').forEach(btn=>btn.addEventListener('click',()=>{
+  const id=btn.dataset.id;
+  const inUse=[...$('pieceRows').rows].some(r=>r.querySelector('.pmaterial')?.value===id);
+  if(inUse){alert('Esse material está selecionado em uma ou mais peças. Troque o material dessas peças antes de excluir.');return}
+  if(materials.length===1){alert('O projeto precisa ter pelo menos um material cadastrado.');return}
+  const mat=materials.find(m=>m.id===id);
+  if(!mat||!confirm(`Excluir o material "${mat.color} • ${mat.thickness} mm"?`))return;
+  materials=materials.filter(m=>m.id!==id);
+  drawMaterials();save();
+ }));
+ $('materialTags').querySelectorAll('.mat-price').forEach(inp=>inp.addEventListener('change',()=>{const m=materials.find(x=>x.id===inp.dataset.id);if(m)m.boardPrice=Math.max(0,+inp.value||0);save();if(result)render()}));
+ document.querySelectorAll('.pmaterial').forEach(sel=>{
+  const old=sel.value;
+  sel.innerHTML=materials.map(m=>`<option value="${m.id}">${esc(m.color)} • ${m.thickness} mm</option>`).join('');
+  if(materials.some(m=>m.id===old))sel.value=old;
+ });
+}
+function addRow(name='',w='',h='',q=1,tape=[],materialId='mat1',code=''){
+ const tr=document.createElement('tr');
+ tr.innerHTML=`<td><input class="pname" placeholder="Peça" value="${name}"><input class="pcode" placeholder="Código" value="${code}" style="margin-top:4px;height:28px;font-size:11px"></td><td><input class="pw" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Comp." value="${w}"></td><td><input class="ph" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Larg." value="${h}"></td><td><input class="pq" type="text" inputmode="numeric" pattern="[0-9]*" value="${q}"></td><td class="tape-cell"><div class="material-under"><label>Material:</label><select class="pmaterial"></select></div><div class="tape-under"><span>Fita:</span><div class="tape-options">${[['c1','C1'],['c2','C2'],['l1','L1'],['l2','L2']].map(([v,t])=>`<label><input type="checkbox" class="tape" value="${v}" ${tape.includes(v)?'checked':''}>${t}</label>`).join('')}</div></div></td><td><button type="button" class="danger remove" title="Excluir" aria-label="Excluir esta peça">×</button></td>`;
+ tr.querySelector('.pmaterial').value=materialId;
+ tr.querySelector('.remove').addEventListener('click',ev=>{
+  ev.preventDefault();
+  ev.stopPropagation();
+  tr.remove();
+  save();
+ });
+ tr.querySelectorAll('input,select').forEach(x=>x.addEventListener('change',save));
+ $('pieceRows').appendChild(tr);drawMaterials();
+}
+// Exclusão robusta: captura o clique no X diretamente na lista de peças.
+$('pieceRows').addEventListener('click',function(ev){
+ const btn=ev.target.closest('button.remove');
+ if(!btn) return;
+ ev.preventDefault();
+ ev.stopPropagation();
+ const row=btn.closest('tr');
+ if(row){row.remove();save();}
+},true);
+function unitFactor(){return $('unit').value==='cm'?10:1}
+function toMM(value){return (+value||0)*unitFactor()}
+function fromMM(value){return $('unit').value==='cm'?value/10:value}
+function fmtLen(value){const n=fromMM(value);return `${Number(n.toFixed(2))} ${$('unit').value}`}
+function updateUnitLabels(){
+ const u=$('unit').value;
+ document.querySelectorAll('.unit-label').forEach(el=>el.textContent=u);
+ document.querySelectorAll('.pw').forEach(el=>el.placeholder='Comp. ('+u+')');
+ document.querySelectorAll('.ph').forEach(el=>el.placeholder='Larg. ('+u+')');
+}
+function rowsData(){return [...$('pieceRows').rows].map((r,i)=>({name:r.querySelector('.pname').value.trim()||`Peça ${i+1}`,code:r.querySelector('.pcode').value.trim(),w:toMM(r.querySelector('.pw').value),h:toMM(r.querySelector('.ph').value),q:Math.max(0,Math.floor(+r.querySelector('.pq').value)),tape:[...r.querySelectorAll('.tape:checked')].map(x=>x.value),materialId:r.querySelector('.pmaterial').value})).filter(p=>p.w>0&&p.h>0&&p.q>0)}
+function save(){try{localStorage.setItem('cutopt-v1',JSON.stringify({
+ sheetW:$('sheetW').value,sheetH:$('sheetH').value,kerf:$('kerf').value,margin:$('margin').value,unit:$('unit').value,
+ rotate:$('rotate').checked,materials,tapePrice:$('tapePrice').value,cutPrice:$('cutPrice').value,jobOrder:$('jobOrder').value,jobService:$('jobService').value,jobClient:$('jobClient').value,
+ rows:[...$('pieceRows').rows].map(r=>[r.querySelector('.pname').value,r.querySelector('.pw').value,r.querySelector('.ph').value,r.querySelector('.pq').value,[...r.querySelectorAll('.tape:checked')].map(x=>x.value),r.querySelector('.pmaterial').value,r.querySelector('.pcode').value])
+}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem('cutopt-v1'));if(d){
+ ['sheetW','sheetH','kerf','margin','unit','jobOrder','jobService','jobClient','tapePrice','cutPrice'].forEach(k=>{if($(k)&&d[k]!==undefined)$(k).value=d[k]});
+ $('rotate').checked=d.rotate!==false;
+ if(d.materials?.length)materials=d.materials;
+ else if(d.mdfColor||d.mdfThickness)materials=[{id:'mat1',color:d.mdfColor||'Branco TX',thickness:String(d.mdfThickness||15)}];
+ $('pieceRows').innerHTML='';drawMaterials();(d.rows||[]).forEach(r=>addRow(...r));
+ }}catch(e){}}
+$('addMaterial').onclick=()=>{
+ const color=$('newColor').value.trim(),thickness=$('newThickness').value;
+ if(!color){alert('Informe a cor ou padrão do MDF.');return}
+ if(materials.some(m=>m.color.toLowerCase()===color.toLowerCase()&&String(m.thickness)===thickness)){alert('Esse material já está cadastrado.');return}
+ const id='mat'+Date.now();materials.push({id,color,thickness});drawMaterials();
+ document.querySelectorAll('.pmaterial').forEach(sel=>sel.value=id);
+ $('newColor').value='';save();
+};
+$('addPiece').onclick=()=>{addRow();save()};$('clearPieces').onclick=()=>{$('pieceRows').innerHTML='';save()};
+['sheetW','sheetH','kerf','margin','rotate','jobOrder','jobService','jobClient','tapePrice','cutPrice'].forEach(id=>$(id).addEventListener('change',()=>{save();if(result)render()}));$('unit').addEventListener('change',()=>{updateUnitLabels();save();});
+
+function captureData(){return {
+ sheetW:$('sheetW').value,sheetH:$('sheetH').value,kerf:$('kerf').value,margin:$('margin').value,unit:$('unit').value,
+ rotate:$('rotate').checked,materials:JSON.parse(JSON.stringify(materials)),tapePrice:$('tapePrice').value,cutPrice:$('cutPrice').value,
+ jobOrder:$('jobOrder').value,jobService:$('jobService').value,jobClient:$('jobClient').value,
+ rows:[...$('pieceRows').rows].map(r=>[r.querySelector('.pname').value,r.querySelector('.pw').value,r.querySelector('.ph').value,r.querySelector('.pq').value,[...r.querySelectorAll('.tape:checked')].map(x=>x.value),r.querySelector('.pmaterial').value,r.querySelector('.pcode').value])
+}}
+function getProjects(){try{return JSON.parse(localStorage.getItem('cutopt-projects-v1')||'[]')}catch(e){return []}}
+function refreshProjects(selected=''){
+ const list=getProjects();$('savedProjects').innerHTML='<option value="">Projetos salvos...</option>'+list.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} — ${esc(p.date)}</option>`).join('');
+ if(selected)$('savedProjects').value=selected;
+}
+function applyData(d){
+ ['sheetW','sheetH','kerf','margin','unit','jobOrder','jobService','jobClient','tapePrice','cutPrice'].forEach(k=>{if($(k)&&d[k]!==undefined)$(k).value=d[k]});
+ $('rotate').checked=d.rotate!==false;materials=d.materials?.length?d.materials:[{id:'mat1',color:'Branco TX',thickness:'15',boardPrice:0}];
+ $('pieceRows').innerHTML='';drawMaterials();(d.rows||[]).forEach(r=>addRow(...r));
+ result=null;$('results').innerHTML='<div class="empty">Projeto aberto. Clique em “Otimizar cortes” para gerar o plano.</div>';save();updateUnitLabels();
+}
+$('saveProject').onclick=()=>{
+ const name=prompt('Nome do projeto (cliente ou pedido):',$('jobClient').value||$('jobOrder').value||'Projeto');
+ if(!name)return;
+ const list=getProjects(),id='proj-'+Date.now();
+ list.push({id,name,date:new Date().toLocaleString('pt-BR'),data:captureData()});
+ try{localStorage.setItem('cutopt-projects-v1',JSON.stringify(list));refreshProjects(id);alert('Projeto salvo neste computador.')}catch(e){alert('Não foi possível salvar. O armazenamento do navegador pode estar cheio.')}
+};
+$('openProject').onclick=()=>{
+ const id=$('savedProjects').value;if(!id){alert('Selecione um projeto salvo.');return}
+ const p=getProjects().find(x=>x.id===id);if(!p)return;
+ if(!confirm(`Abrir o projeto "${p.name}"? Os dados atuais serão substituídos.`))return;
+ applyData(p.data);
+};
+$('deleteProject').onclick=()=>{
+ const id=$('savedProjects').value;if(!id){alert('Selecione um projeto salvo.');return}
+ const list=getProjects(),p=list.find(x=>x.id===id);if(!p||!confirm(`Excluir o projeto "${p.name}"?`))return;
+ localStorage.setItem('cutopt-projects-v1',JSON.stringify(list.filter(x=>x.id!==id)));refreshProjects();
+};
+
+function splitFree(free,used){
+ let out=[];
+ for(const f of free){
+  if(used.x>=f.x+f.w||used.x+used.w<=f.x||used.y>=f.y+f.h||used.y+used.h<=f.y){out.push(f);continue}
+  if(used.x>f.x)out.push({x:f.x,y:f.y,w:used.x-f.x,h:f.h});
+  if(used.x+used.w<f.x+f.w)out.push({x:used.x+used.w,y:f.y,w:f.x+f.w-(used.x+used.w),h:f.h});
+  if(used.y>f.y)out.push({x:f.x,y:f.y,w:f.w,h:used.y-f.y});
+  if(used.y+used.h<f.y+f.h)out.push({x:f.x,y:used.y+used.h,w:f.w,h:f.y+f.h-(used.y+used.h)});
+ }
+ out=out.filter(r=>r.w>0&&r.h>0);
+ return out.filter((r,i)=>!out.some((s,j)=>i!==j&&r.x>=s.x&&r.y>=s.y&&r.x+r.w<=s.x+s.w&&r.y+r.h<=s.y+s.h));
+}
+function findFit(bin,p,kerf,rotate,mode=0){
+ let best=null;
+ for(let i=0;i<bin.free.length;i++){
+  const f=bin.free[i];
+  for(const rot of (rotate?[false,true]:[false])){
+   const w=(rot?p.h:p.w)+kerf,h=(rot?p.w:p.h)+kerf;
+   if(w<=f.w&&h<=f.h){
+    const dw=f.w-w,dh=f.h-h;
+    let score;
+    if(mode===0)score=Math.min(dw,dh)*100000+Math.max(dw,dh);
+    else if(mode===1)score=Math.max(dw,dh)*100000+Math.min(dw,dh);
+    else if(mode===2)score=dw*dh;
+    else score=Math.min(f.w-w,f.h-h)*100000+(f.w-w)*(f.h-h);
+    if(!best||score<best.score)best={i,x:f.x,y:f.y,w,h,rot,score};
+   }
+  }
+ }
+ return best;
+}
+function packCandidate(pieces, binsBase, sw, sh, kerf, margin, rotate, mode){
+ const bins=binsBase.map(b=>({...b,free:b.free.map(r=>({...r})),placed:[]}));
+ const failed=[];
+ for(const p of pieces){
+  let chosen=null,fit=null;
+  for(const bin of bins){
+   const f=findFit(bin,p,kerf,rotate,mode);
+   if(f&&(!fit||f.score<fit.score)){chosen=bin;fit=f}
+  }
+  if(!fit){
+   const bin={kind:'sheet',w:sw,h:sh,sourceW:sw,sourceH:sh,free:[{x:margin,y:margin,w:sw-2*margin,h:sh-2*margin}],placed:[]};
+   fit=findFit(bin,p,kerf,rotate,mode);
+   if(!fit){failed.push(p);continue}
+   bins.push(bin);chosen=bin;
+  }
+  const actualW=fit.rot?p.h:p.w,actualH=fit.rot?p.w:p.h;
+  const used={x:fit.x,y:fit.y,w:actualW+kerf,h:actualH+kerf};
+  chosen.free=splitFree(chosen.free,used);
+  chosen.placed.push({...p,x:fit.x,y:fit.y,w:actualW,h:actualH,rot:fit.rot});
+ }
+ const active=bins.filter(b=>b.placed.length);
+ const newSheets=active.length;
+ const freeQuality=active.reduce((sum,b)=>sum+b.free.reduce((v,r)=>v+r.w*r.h,0),0);
+ return {bins:active,failed,newSheets,freeQuality};
+}
+function optimize(){
+ const sw=toMM($('sheetW').value),sh=toMM($('sheetH').value),kerf=Math.max(0,toMM($('kerf').value)),m=Math.max(0,toMM($('margin').value)),rotate=$('rotate').checked;
+ if(!(sw>0&&sh>0)||m*2>=sw||m*2>=sh){alert('Confira as medidas da chapa e a margem.');return}
+ [...$('pieceRows').rows].forEach((r,i)=>{const c=r.querySelector('.pcode');if(!c.value.trim())c.value='P'+String(i+1).padStart(3,'0')});
+ const pieces=rowsData();if(!pieces.length){alert('Adicione pelo menos uma peça com medidas e quantidade.');return}
+ const groups=[];
+ materials.forEach(mat=>{
+  const ps=pieces.filter(p=>p.materialId===mat.id);if(!ps.length)return;
+  const expanded=[];ps.forEach((p,idx)=>{for(let n=1;n<=p.q;n++)expanded.push({...p,id:idx,unit:n})});
+  const orders=[
+   [...expanded].sort((a,b)=>b.w*b.h-a.w*a.h),
+   [...expanded].sort((a,b)=>Math.max(b.w,b.h)-Math.max(a.w,a.h)||b.w*b.h-a.w*a.h),
+   [...expanded].sort((a,b)=>Math.min(b.w,b.h)-Math.min(a.w,a.h)||b.w*b.h-a.w*a.h),
+   [...expanded].sort((a,b)=>(b.w+b.h)-(a.w+a.h)||b.w*b.h-a.w*a.h),
+   [...expanded].sort((a,b)=>b.h-a.h||b.w-a.w),
+   [...expanded].sort((a,b)=>b.w-a.w||b.h-a.h)
+  ];
+  let best=null;
+  for(let mode=0;mode<4;mode++)for(const order of orders){
+   const c=packCandidate(order,[],sw,sh,kerf,m,rotate,mode);
+   if(!best||c.newSheets<best.newSheets||(c.newSheets===best.newSheets&&c.failed.length<best.failed.length)||(c.newSheets===best.newSheets&&c.failed.length===best.failed.length&&c.freeQuality>best.freeQuality))best=c;
+  }
+  groups.push({material:mat,pieces:ps,bins:best.bins,failed:best.failed});
+ });
+ result={sw,sh,kerf,m,groups};render();save();
+}
+function countCuts(bin){
+ // Conta cada linha interna uma única vez. Uma mesma linha que separa duas peças
+ // é contabilizada apenas uma vez, sem contar as bordas externas da chapa.
+ const xs=[],ys=[],eps=0.5;
+ bin.placed.forEach(p=>{
+  const left=p.x, right=p.x+p.w, top=p.y, bottom=p.y+p.h;
+  if(left>eps && left<bin.w-eps) xs.push(left);
+  if(right>eps && right<bin.w-eps) xs.push(right);
+  if(top>eps && top<bin.h-eps) ys.push(top);
+  if(bottom>eps && bottom<bin.h-eps) ys.push(bottom);
+ });
+ const unique=a=>a.sort((x,y)=>x-y).filter((v,i,arr)=>i===0||Math.abs(v-arr[i-1])>eps).length;
+ return unique(xs)+unique(ys);
+}
+function render(){
+ if(!result)return;
+ const {sw,sh,groups}=result,allBins=groups.flatMap(g=>g.bins),failed=groups.flatMap(g=>g.failed);
+ const total=groups.reduce((n,g)=>n+g.pieces.reduce((a,p)=>a+p.q,0),0);
+ const allocated=allBins.reduce((n,b)=>n+b.placed.length,0);
+ const area=groups.reduce((n,g)=>n+g.pieces.reduce((a,p)=>a+p.w*p.h*p.q,0),0);
+ const boardArea=allBins.length*(sw-2*result.m)*(sh-2*result.m),used=boardArea?area/boardArea*100:0;
+ $('sheetsCount').textContent=allBins.length;$('piecesCount').textContent=allocated;
+ $('cutsCount').textContent=allBins.reduce((sum,bin)=>sum+countCuts(bin),0);
+ $('usedPct').textContent=used.toFixed(1)+'%';$('wastePct').textContent=(100-used).toFixed(1)+'%';
+ $('status').textContent=failed.length?`${failed.length} peça(s) não couberam.`:`Otimização concluída: ${allBins.length} chapa(s), separadas por material.`;
+ let out=`<div class="print-title"><h2>Plano de corte — 3L&amp;1T Marcenaria</h2>
+ <div class="job-print"><span><b>Pedido:</b> ${esc($('jobOrder').value||'—')}</span><span><b>Serviço:</b> ${esc($('jobService').value||'—')}</span><span><b>Cliente:</b> ${esc($('jobClient').value||'—')}</span></div>
+ <p>Chapa: ${fmtLen(sw)} × ${fmtLen(sh)} | Serra: ${fmtLen(result.kerf)} | Margem: ${fmtLen(result.m)}</p></div>
+ <div class="panel-result"><h3>Resumo para compra</h3>${groups.map(g=>`<p><strong>${esc(g.material.color)} • ${g.material.thickness} mm:</strong> ${g.bins.length} chapa(s), ${g.bins.reduce((a,b)=>a+b.placed.length,0)} peça(s) alocadas e ${g.bins.reduce((a,b)=>a+countCuts(b),0)} corte(s).</p>`).join('')}<p><strong>Total geral: ${allBins.length} chapa(s).</strong> ${allocated} de ${total} peças alocadas.</p></div>`;
+
+ const pieceSummary=new Map();
+ rowsData().forEach(p=>{
+  const mat=materials.find(m=>m.id===p.materialId)||{};
+  const key=p.code||p.name,old=pieceSummary.get(key)||{code:key,name:p.name,w:p.w,h:p.h,q:0,mat:mat.color||'',th:mat.thickness||''};
+  old.q+=p.q;pieceSummary.set(key,old);
+ });
+ const tapeMeters=groups.reduce((sum,g)=>sum+g.pieces.reduce((v,p)=>v+p.q*p.tape.reduce((a,side)=>a+(side[0]==='c'?p.w:p.h),0)/1000,0),0);
+ const boardCost=groups.reduce((sum,g)=>sum+g.bins.length*(+g.material.boardPrice||0),0);
+ const tapeRate=+$('tapePrice').value||0,tapeCost=tapeMeters*tapeRate;
+ const cutCount=allBins.reduce((sum,bin)=>sum+countCuts(bin),0),cutRate=+$('cutPrice').value||0,cutCost=cutCount*cutRate;
+ out+=`<div class="panel-result"><h3>Resumo financeiro estimado</h3><p>Chapas: R$ ${boardCost.toFixed(2).replace('.',',')} (${allBins.length} chapa(s))</p><p>Fita: ${tapeMeters.toFixed(2).replace('.',',')} m × R$ ${tapeRate.toFixed(2).replace('.',',')} = R$ ${tapeCost.toFixed(2).replace('.',',')}</p><p>Cortes: ${cutCount} × R$ ${cutRate.toFixed(2).replace('.',',')} = R$ ${cutCost.toFixed(2).replace('.',',')}</p><p><strong>Total estimado: R$ ${(boardCost+tapeCost+cutCost).toFixed(2).replace('.',',')}</strong></p><small>Preencha o custo por chapa, por metro de fita e por corte. Valores não informados ficam zerados.</small></div>`;
+ 
+ groups.forEach(g=>{
+  const mat=g.material;
+  out+=`<div class="panel-result"><h3>${esc(mat.color)} • ${mat.thickness} mm</h3><p><strong>Fita de borda:</strong> ${g.pieces.reduce((sum,p)=>sum+p.q*p.tape.reduce((v,side)=>v+(side[0]==='c'?p.w:p.h),0)/1000,0).toFixed(2).replace('.',',')} metros lineares</p></div>`;
+  g.bins.forEach((bin,i)=>{
+   const usedArea=bin.placed.reduce((a,p)=>a+p.w*p.h,0),waste=100-usedArea/(bin.w*bin.h)*100;
+   out+=`<div class="panel-result"><div class="panel-head"><strong>${esc(mat.color)} ${mat.thickness} mm — Chapa ${i+1} — ${bin.placed.length} peça(s) — ${countCuts(bin)} corte(s)</strong><span class="waste">Área livre: ${waste.toFixed(1)}%</span></div><div class="sheet" style="aspect-ratio:${bin.w}/${bin.h};">`;
+   bin.placed.forEach(p=>{out+=`<div class="piece" style="left:${p.x/bin.w*100}%;top:${p.y/bin.h*100}%;width:${p.w/bin.w*100}%;height:${p.h/bin.h*100}%;background:${colors[p.id%colors.length]}"><div><div class="dims">${fmtLen(p.w)} × ${fmtLen(p.h)}</div><div class="name">${esc(p.name)}${p.rot?' • girada':''}</div></div></div>`});
+   const leftovers=[...(bin.free||[])].filter(r=>r.w>0&&r.h>0);
+   leftovers.forEach((r,idx)=>{
+    out+=`<div class="leftover-area" style="left:${r.x/bin.w*100}%;top:${r.y/bin.h*100}%;width:${r.w/bin.w*100}%;height:${r.h/bin.h*100}%"><div><small>SOBRA ${idx+1}</small>${fmtLen(r.w)} × ${fmtLen(r.h)}</div></div>`;
+   });
+   out+=`</div></div>`;
+   const layoutRows=[...new Set(bin.placed.map(p=>p.id))].map(id=>{
+    const first=bin.placed.find(p=>p.id===id);
+    return {p:first,qty:bin.placed.filter(p=>p.id===id).length};
+   });
+   out+=`<div class="panel-result piece-summary"><h3>Relação de peças — Chapa ${i+1}</h3><table class="print-pieces"><thead><tr><th>Código</th><th>Qtd.</th><th>Peça / Descrição</th><th>C</th><th>L</th><th>Fita</th><th>C1</th><th>C2</th><th>L1</th><th>L2</th><th>Material</th></tr></thead><tbody>`;
+   layoutRows.forEach(({p,qty})=>{
+    const labels=['c1','c2','l1','l2'];
+    out+=`<tr><td>${esc(p.code||'—')}</td><td>${qty}</td><td>${esc(p.name)}</td><td>${fromMM(p.w)}</td><td>${fromMM(p.h)}</td><td>${p.tape.length?'Sim':'Não'}</td>${labels.map(k=>`<td>${p.tape.includes(k)?'X':''}</td>`).join('')}<td>${esc(mat.color)} ${mat.thickness} mm</td></tr>`;
+   });
+   out+=`</tbody></table></div>`;
+  });
+  if(g.failed.length)out+=`<div class="panel-result"><strong>Peças que não couberam</strong><p>${g.failed.map(p=>`${esc(p.name)} ${p.w}×${p.h} mm`).join(', ')}</p></div>`;
+ });
+ $('results').innerHTML=out;
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+
+$('labels').onclick=()=>{
+ const rows=rowsData();if(!rows.length){alert('Adicione peças antes de imprimir etiquetas.');return}
+ const labels=rows.map(p=>Array.from({length:p.q},()=>{const m=materials.find(x=>x.id===p.materialId)||{};return `<div class="piece-label"><strong>${esc(p.code||p.name)}</strong><b>${esc(p.name)}</b><span>${fmtLen(p.w)} × ${fmtLen(p.h)}</span><span>Material: ${esc(m.color||'')} • ${m.thickness||''} mm</span><span>Cliente: ${esc($('jobClient').value||'—')} | Pedido: ${esc($('jobOrder').value||'—')}</span></div>`}).join('')).join('');
+ const w=window.open('','_blank');if(!w){alert('Permita pop-ups para imprimir as etiquetas.');return}
+ w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Etiquetas 3L&1T</title><style>body{font:12px Arial;margin:10mm}.label-sheet{display:grid;grid-template-columns:repeat(3,1fr);gap:8mm}.piece-label{border:1px dashed #555;padding:7mm;min-height:30mm;break-inside:avoid}.piece-label strong{font-size:18px;display:block}.piece-label span{display:block;margin-top:4px}</style></head><body><h2>Etiquetas — ${esc($('jobClient').value||'')}</h2><div class="label-sheet">${labels}</div><script>window.onload=()=>window.print()<\/script>
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(err => console.error('Falha ao ativar modo offline:', err));
+  });
+}
+</script>
+\n</body></html>`);
+ w.document.close();
+};
+
+$('optimize').onclick=optimize;
+$('pdf').onclick=()=>{if(!result){alert('Faça a otimização primeiro.');return}window.print()};
+$('csv').onclick=()=>{
+ if(!result){alert('Faça a otimização primeiro.');return}
+ const lines=[['Material','Espessura (mm)','Chapa','Peça',`Comp. (${$('unit').value})`,`Larg. (${$('unit').value})`,'Qtd.','Fitagem','X (mm)','Y (mm)','Girou 90°']];
+ result.groups.forEach(g=>g.bins.forEach((bin,i)=>bin.placed.forEach(p=>lines.push([g.material.color,g.material.thickness,`Chapa ${i+1}`,p.name,fromMM(p.w),fromMM(p.h),1,p.tape.join(', '),p.x,p.y,p.rot?'Sim':'Não']))));
+ const csv='\\ufeff'+lines.map(row=>row.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\\r\\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='plano_de_corte_por_material.csv';a.click();URL.revokeObjectURL(url);
+};
+load();drawMaterials();updateUnitLabels();refreshProjects();if(!$('pieceRows').children.length){addRow('Peça 1',800,500,6);addRow('Peça 2',1650,500,4);addRow('Peça 3',802,500,4);addRow('Peça 4',810,390,4)}
+</script>
+</body></html>
