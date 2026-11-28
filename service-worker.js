@@ -3,9 +3,9 @@ const APP_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './icons/icon-192.png',
-  './icons/icon-512.png',
-  './images/logo-3l1t.jpg'
+  './icon-192.png',
+  './icon-512.png',
+  './logo-3l1t.jpg'
 ];
 
 self.addEventListener('install', event => {

@@ -1,19 +1,5 @@
-3L&1T MARCENARIA — PWA
-
-ARQUIVOS
-- index.html: sistema atual, com o preço por corte e os recursos já implementados.
-- manifest.webmanifest: identificação do aplicativo instalável.
-- service-worker.js: cache para funcionamento offline após a primeira abertura.
-- icons/: ícones do aplicativo.
-
-COMO PUBLICAR
-1. Publique TODO o conteúdo desta pasta em um site com HTTPS (por exemplo, GitHub Pages).
-2. Abra o endereço publicado no Chrome do Android.
-3. Aguarde o primeiro carregamento terminar, mantendo a internet ligada.
-4. No Chrome, toque no menu ⋮ e escolha "Instalar app" ou "Adicionar à tela inicial".
-5. Depois da instalação, abra pelo ícone 3L&1T. Após o primeiro carregamento, o app pode funcionar offline.
-
-IMPORTANTE SOBRE OS DADOS
-O PWA salva os projetos no armazenamento local do navegador/dispositivo. Os projetos salvos anteriormente na versão aberta como arquivo HTML não são transferidos automaticamente para o endereço publicado, porque o navegador separa os dados por origem. Guarde uma cópia da versão anterior até confirmar seus dados no app instalado.
-
-O service worker exige HTTPS (ou localhost). Abrir index.html diretamente como arquivo não ativa a instalação PWA.
+3L&1T Marcenaria — GitHub Pages
+Os arquivos de ícones e a logo ficam na raiz do repositório.
+Substitua no GitHub: index.html, manifest.webmanifest e service-worker.js.
+Mantenha também na raiz: icon-192.png, icon-512.png e logo-3l1t.jpg.
+O site usa estes caminhos diretos, sem pastas icons/ ou images/.

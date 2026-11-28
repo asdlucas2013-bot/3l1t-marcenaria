@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#101b2d">
 <meta name="description" content="3L&1T Marcenaria — otimização de cortes, materiais, etiquetas e resumo financeiro.">
 <link rel="manifest" href="./manifest.webmanifest">
-<link rel="icon" href="./icons/icon-192.png" type="image/png">
-<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<link rel="icon" href="./icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <title>3L&1T Marcenaria</title>
 <style>
 :root{--bg:#f3f6fb;--panel:#fff;--ink:#172235;--muted:#65748b;--line:#dce3ed;--blue:#1769aa;--blue2:#e8f3fc;--green:#16a085;--orange:#f0a34a;--red:#d94b4b}
@@ -174,7 +174,7 @@ footer{max-width:1400px;margin:0 auto;padding:0 18px 22px;color:var(--muted);fon
 <body>
 <header>
  <div style="display:flex;align-items:center;gap:14px;min-width:0">
-  <img src="./images/logo-3l1t.jpg" alt="Logo 3L&1T Marcenaria" style="width:76px;height:76px;object-fit:contain;background:#fff;border-radius:8px;padding:3px;flex:none">
+  <img src="./logo-3l1t.jpg" alt="Logo 3L&1T Marcenaria" style="width:76px;height:76px;object-fit:contain;background:#fff;border-radius:8px;padding:3px;flex:none">
   <div><h1>3L&amp;1T Marcenaria</h1><p>Plano de corte de chapas • Funciona offline</p></div>
  </div>
  <div class="no-print" style="font-size:12px;color:#c5d3e5">Seus dados ficam salvos neste navegador</div>
@@ -202,6 +202,14 @@ footer{max-width:1400px;margin:0 auto;padding:0 18px 22px;color:var(--muted);fon
 </div>
 <div class="field"><label><input id="rotate" type="checkbox" checked style="width:auto;vertical-align:middle"> Permitir girar as peças (90°)</label></div>
 <hr style="border:0;border-top:1px solid var(--line);margin:17px 0">
+<div class="panel-result" id="pricingCalculator">
+ <h3>Calculadora de preço de venda</h3>
+ <div class="grid2">
+  <div class="field"><label>Forma de cálculo</label><select id="saleMode"><option value="linear">Metro linear (considera somente o comprimento)</option><option value="area">Metro quadrado (comprimento × largura)</option></select></div>
+  <div class="field"><label>Preço por unidade (R$)</label><input id="saleRate" type="number" min="0" step="0.01" value="0" placeholder="Informe R$/m ou R$/m²"></div>
+ </div>
+ <p class="hint" id="saleModeHint">Metro linear: comprimento da peça × quantidade × preço por metro.</p>
+</div>
 <h2>2. Peças para cortar</h2>
 <div class="grid2 no-print" style="margin-bottom:12px">
  <div class="field"><label>Pedido</label><input id="jobOrder" placeholder="Número do pedido"></div>
@@ -296,11 +304,11 @@ function updateUnitLabels(){
 function rowsData(){return [...$('pieceRows').rows].map((r,i)=>({name:r.querySelector('.pname').value.trim()||`Peça ${i+1}`,code:r.querySelector('.pcode').value.trim(),w:toMM(r.querySelector('.pw').value),h:toMM(r.querySelector('.ph').value),q:Math.max(0,Math.floor(+r.querySelector('.pq').value)),tape:[...r.querySelectorAll('.tape:checked')].map(x=>x.value),materialId:r.querySelector('.pmaterial').value})).filter(p=>p.w>0&&p.h>0&&p.q>0)}
 function save(){try{localStorage.setItem('cutopt-v1',JSON.stringify({
  sheetW:$('sheetW').value,sheetH:$('sheetH').value,kerf:$('kerf').value,margin:$('margin').value,unit:$('unit').value,
- rotate:$('rotate').checked,materials,tapePrice:$('tapePrice').value,cutPrice:$('cutPrice').value,jobOrder:$('jobOrder').value,jobService:$('jobService').value,jobClient:$('jobClient').value,
+ rotate:$('rotate').checked,materials,tapePrice:$('tapePrice').value,cutPrice:$('cutPrice').value,saleMode:$('saleMode').value,saleRate:$('saleRate').value,jobOrder:$('jobOrder').value,jobService:$('jobService').value,jobClient:$('jobClient').value,
  rows:[...$('pieceRows').rows].map(r=>[r.querySelector('.pname').value,r.querySelector('.pw').value,r.querySelector('.ph').value,r.querySelector('.pq').value,[...r.querySelectorAll('.tape:checked')].map(x=>x.value),r.querySelector('.pmaterial').value,r.querySelector('.pcode').value])
 }))}catch(e){}}
 function load(){try{const d=JSON.parse(localStorage.getItem('cutopt-v1'));if(d){
- ['sheetW','sheetH','kerf','margin','unit','jobOrder','jobService','jobClient','tapePrice','cutPrice'].forEach(k=>{if($(k)&&d[k]!==undefined)$(k).value=d[k]});
+ ['sheetW','sheetH','kerf','margin','unit','jobOrder','jobService','jobClient','tapePrice','cutPrice','saleMode','saleRate'].forEach(k=>{if($(k)&&d[k]!==undefined)$(k).value=d[k]});
  $('rotate').checked=d.rotate!==false;
  if(d.materials?.length)materials=d.materials;
  else if(d.mdfColor||d.mdfThickness)materials=[{id:'mat1',color:d.mdfColor||'Branco TX',thickness:String(d.mdfThickness||15)}];
@@ -315,11 +323,11 @@ $('addMaterial').onclick=()=>{
  $('newColor').value='';save();
 };
 $('addPiece').onclick=()=>{addRow();save()};$('clearPieces').onclick=()=>{$('pieceRows').innerHTML='';save()};
-['sheetW','sheetH','kerf','margin','rotate','jobOrder','jobService','jobClient','tapePrice','cutPrice'].forEach(id=>$(id).addEventListener('change',()=>{save();if(result)render()}));$('unit').addEventListener('change',()=>{updateUnitLabels();save();});
+['sheetW','sheetH','kerf','margin','rotate','jobOrder','jobService','jobClient','tapePrice','cutPrice','saleMode','saleRate'].forEach(id=>$(id).addEventListener('change',()=>{save();if(result)render()}));$('unit').addEventListener('change',()=>{updateUnitLabels();save();});
 
 function captureData(){return {
  sheetW:$('sheetW').value,sheetH:$('sheetH').value,kerf:$('kerf').value,margin:$('margin').value,unit:$('unit').value,
- rotate:$('rotate').checked,materials:JSON.parse(JSON.stringify(materials)),tapePrice:$('tapePrice').value,cutPrice:$('cutPrice').value,
+ rotate:$('rotate').checked,materials:JSON.parse(JSON.stringify(materials)),tapePrice:$('tapePrice').value,cutPrice:$('cutPrice').value,saleMode:$('saleMode').value,saleRate:$('saleRate').value,
  jobOrder:$('jobOrder').value,jobService:$('jobService').value,jobClient:$('jobClient').value,
  rows:[...$('pieceRows').rows].map(r=>[r.querySelector('.pname').value,r.querySelector('.pw').value,r.querySelector('.ph').value,r.querySelector('.pq').value,[...r.querySelectorAll('.tape:checked')].map(x=>x.value),r.querySelector('.pmaterial').value,r.querySelector('.pcode').value])
 }}
@@ -329,7 +337,7 @@ function refreshProjects(selected=''){
  if(selected)$('savedProjects').value=selected;
 }
 function applyData(d){
- ['sheetW','sheetH','kerf','margin','unit','jobOrder','jobService','jobClient','tapePrice','cutPrice'].forEach(k=>{if($(k)&&d[k]!==undefined)$(k).value=d[k]});
+ ['sheetW','sheetH','kerf','margin','unit','jobOrder','jobService','jobClient','tapePrice','cutPrice','saleMode','saleRate'].forEach(k=>{if($(k)&&d[k]!==undefined)$(k).value=d[k]});
  $('rotate').checked=d.rotate!==false;materials=d.materials?.length?d.materials:[{id:'mat1',color:'Branco TX',thickness:'15',boardPrice:0}];
  $('pieceRows').innerHTML='';drawMaterials();(d.rows||[]).forEach(r=>addRow(...r));
  result=null;$('results').innerHTML='<div class="empty">Projeto aberto. Clique em “Otimizar cortes” para gerar o plano.</div>';save();updateUnitLabels();
@@ -475,7 +483,10 @@ function render(){
  const boardCost=groups.reduce((sum,g)=>sum+g.bins.length*(+g.material.boardPrice||0),0);
  const tapeRate=+$('tapePrice').value||0,tapeCost=tapeMeters*tapeRate;
  const cutCount=allBins.reduce((sum,bin)=>sum+countCuts(bin),0),cutRate=+$('cutPrice').value||0,cutCost=cutCount*cutRate;
- out+=`<div class="panel-result"><h3>Resumo financeiro estimado</h3><p>Chapas: R$ ${boardCost.toFixed(2).replace('.',',')} (${allBins.length} chapa(s))</p><p>Fita: ${tapeMeters.toFixed(2).replace('.',',')} m × R$ ${tapeRate.toFixed(2).replace('.',',')} = R$ ${tapeCost.toFixed(2).replace('.',',')}</p><p>Cortes: ${cutCount} × R$ ${cutRate.toFixed(2).replace('.',',')} = R$ ${cutCost.toFixed(2).replace('.',',')}</p><p><strong>Total estimado: R$ ${(boardCost+tapeCost+cutCost).toFixed(2).replace('.',',')}</strong></p><small>Preencha o custo por chapa, por metro de fita e por corte. Valores não informados ficam zerados.</small></div>`;
+ const saleMode=$('saleMode').value,saleRate=+$('saleRate').value||0;
+ const saleUnits=groups.reduce((sum,g)=>sum+g.pieces.reduce((v,p)=>v+p.q*(saleMode==='linear'?p.w/1000:(p.w*p.h)/1000000),0),0);
+ const saleTotal=saleUnits*saleRate;
+ out+=`<div class="panel-result"><h3>Resumo financeiro estimado</h3><p>Chapas: R$ ${boardCost.toFixed(2).replace('.',',')} (${allBins.length} chapa(s))</p><p>Fita: ${tapeMeters.toFixed(2).replace('.',',')} m × R$ ${tapeRate.toFixed(2).replace('.',',')} = R$ ${tapeCost.toFixed(2).replace('.',',')}</p><p>Cortes: ${cutCount} × R$ ${cutRate.toFixed(2).replace('.',',')} = R$ ${cutCost.toFixed(2).replace('.',',')}</p><hr><p><strong>Preço de venda (${saleMode==='linear'?'metro linear':'metro quadrado'}):</strong> ${saleUnits.toFixed(3).replace('.',',')} ${saleMode==='linear'?'m':'m²'} × R$ ${saleRate.toFixed(2).replace('.',',')} = R$ ${saleTotal.toFixed(2).replace('.',',')}</p><p><strong>Total estimado de custos: R$ ${(boardCost+tapeCost+cutCost).toFixed(2).replace('.',',')}</strong></p><small>Preencha o custo por chapa, por metro de fita e por corte. Valores não informados ficam zerados.</small></div>`;
  
  groups.forEach(g=>{
   const mat=g.material;
@@ -512,17 +523,12 @@ $('labels').onclick=()=>{
  const labels=rows.map(p=>Array.from({length:p.q},()=>{const m=materials.find(x=>x.id===p.materialId)||{};return `<div class="piece-label"><strong>${esc(p.code||p.name)}</strong><b>${esc(p.name)}</b><span>${fmtLen(p.w)} × ${fmtLen(p.h)}</span><span>Material: ${esc(m.color||'')} • ${m.thickness||''} mm</span><span>Cliente: ${esc($('jobClient').value||'—')} | Pedido: ${esc($('jobOrder').value||'—')}</span></div>`}).join('')).join('');
  const w=window.open('','_blank');if(!w){alert('Permita pop-ups para imprimir as etiquetas.');return}
  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Etiquetas 3L&1T</title><style>body{font:12px Arial;margin:10mm}.label-sheet{display:grid;grid-template-columns:repeat(3,1fr);gap:8mm}.piece-label{border:1px dashed #555;padding:7mm;min-height:30mm;break-inside:avoid}.piece-label strong{font-size:18px;display:block}.piece-label span{display:block;margin-top:4px}</style></head><body><h2>Etiquetas — ${esc($('jobClient').value||'')}</h2><div class="label-sheet">${labels}</div><script>window.onload=()=>window.print()<\/script>
-<script>
-if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./service-worker.js').catch(err => console.error('Falha ao ativar modo offline:', err));
-  });
-}
-</script>
 \n</body></html>`);
  w.document.close();
 };
 
+$('saleMode').addEventListener('change',()=>{$('saleModeHint').textContent=$('saleMode').value==='linear'?'Metro linear: comprimento da peça × quantidade × preço por metro.':'Metro quadrado: comprimento × largura × quantidade × preço por m².';save();if(result)render()});
+$('saleRate').addEventListener('change',()=>{save();if(result)render()});
 $('optimize').onclick=optimize;
 $('pdf').onclick=()=>{if(!result){alert('Faça a otimização primeiro.');return}window.print()};
 $('csv').onclick=()=>{
@@ -533,5 +539,12 @@ $('csv').onclick=()=>{
  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='plano_de_corte_por_material.csv';a.click();URL.revokeObjectURL(url);
 };
 load();drawMaterials();updateUnitLabels();refreshProjects();if(!$('pieceRows').children.length){addRow('Peça 1',800,500,6);addRow('Peça 2',1650,500,4);addRow('Peça 3',802,500,4);addRow('Peça 4',810,390,4)}
+</script>
+<script>
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(err => console.error('Falha ao ativar modo offline:', err));
+  });
+}
 </script>
 </body></html>
